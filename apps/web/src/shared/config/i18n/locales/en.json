@@ -50,6 +50,9 @@
     "fields": "fields"
   },
   "Orders": {
+    "notifyWhatsApp": "Notify via WhatsApp",
+    "notifyWhatsAppError": "The notification could not be sent. Try again.",
+    "openWhatsAppChat": "Open chat",
     "title": "Orders",
     "newOrder": "+ New order",
     "searchPlaceholder": "Search by order # or client...",
