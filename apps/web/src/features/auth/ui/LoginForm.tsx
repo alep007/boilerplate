@@ -82,6 +82,7 @@ export const LoginForm = () => {
           "viewUsersModule",
           "viewPermissionsModule",
           "viewOrdersModule",
+          "viewProductsModule",
         ],
       };
 

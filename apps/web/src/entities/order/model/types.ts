@@ -1,5 +1,10 @@
 export type PaymentStatus = "paid" | "partial" | "pending";
 
+export type WorkTag = "cotizacion" | "orden_trabajo";
+export type CotizacionStatus = "pendiente" | "aceptada" | "rechazada" | "vencida" | "convertida";
+export type TipoPago = "contado" | "qr";
+export type Comprobante = "factura" | "sin_factura";
+
 export type ProductionStatus =
   | "received"
   | "design"
@@ -61,6 +66,12 @@ export interface Order {
   delivered_quantity?: number;
   order_date?: string;
   items?: OrderItem[];
+  tag?: WorkTag;
+  cotizacion_status?: CotizacionStatus;
+  tipo_pago?: TipoPago;
+  comprobante?: Comprobante;
+  vigencia_date?: string;
+  converted_at?: string;
 }
 
 export const MOCK_ACCOUNT_ID = "mock-account-001";

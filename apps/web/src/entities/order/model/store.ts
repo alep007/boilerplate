@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Order, MOCK_ACCOUNT_ID } from "./types";
+import { Order, MOCK_ACCOUNT_ID, CotizacionStatus } from "./types";
 import { MOCK_ORDERS } from "./mockData";
 
 interface OrderStore {
@@ -7,6 +7,8 @@ interface OrderStore {
   addOrder: (data: Omit<Order, "id" | "created_at">) => Order;
   updateOrder: (id: string, patch: Partial<Order>) => void;
   deleteOrder: (id: string) => void;
+  convertToOrder: (id: string) => void;
+  updateCotizacionStatus: (id: string, status: CotizacionStatus) => void;
 }
 
 export const useOrderStore = create<OrderStore>((set) => ({
@@ -32,6 +34,30 @@ export const useOrderStore = create<OrderStore>((set) => ({
   deleteOrder: (id) => {
     set((state) => ({
       orders: state.orders.filter((o) => o.id !== id),
+    }));
+  },
+
+  convertToOrder: (id) => {
+    set((state) => ({
+      orders: state.orders.map((o) =>
+        o.id === id
+          ? {
+              ...o,
+              tag: "orden_trabajo",
+              cotizacion_status: "convertida",
+              production_status: "received",
+              converted_at: new Date().toISOString(),
+            }
+          : o
+      ),
+    }));
+  },
+
+  updateCotizacionStatus: (id, status) => {
+    set((state) => ({
+      orders: state.orders.map((o) =>
+        o.id === id ? { ...o, cotizacion_status: status } : o
+      ),
     }));
   },
 }));

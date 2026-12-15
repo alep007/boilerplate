@@ -7,7 +7,7 @@ import {
   useCallback,
 } from "react";
 import { useStyletron } from "baseui";
-import { Order, OrderItem } from "@/entities/order/model/types";
+import { Order, OrderItem, WorkTag, TipoPago, Comprobante } from "@/entities/order/model/types";
 
 // ── Public types ──────────────────────────────────────────────────────────────
 
@@ -26,6 +26,10 @@ export interface OrderFormValues {
     delivery_date: string;
   }>;
   payment_advance: number;
+  tag: WorkTag;
+  vigencia_date: string;
+  tipo_pago: TipoPago;
+  comprobante: Comprobante;
 }
 
 export interface OrderFormHandle {
@@ -99,6 +103,21 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
     const [paymentAdvance, setPaymentAdvance] = useState(
       initialValues?.payment_advance ?? 0
     );
+    const [tag, setTag] = useState<WorkTag>(
+      initialValues?.tag ?? "orden_trabajo"
+    );
+    const [vigenciaDate, setVigenciaDate] = useState<string>(() => {
+      if (initialValues?.vigencia_date) return initialValues.vigencia_date;
+      const d = new Date();
+      d.setDate(d.getDate() + 15);
+      return d.toISOString().split("T")[0] ?? "";
+    });
+    const [tipoPago, setTipoPago] = useState<TipoPago>(
+      initialValues?.tipo_pago ?? "contado"
+    );
+    const [comprobante, setComprobante] = useState<Comprobante>(
+      initialValues?.comprobante ?? "sin_factura"
+    );
     const [errors, setErrors] = useState<{ customer_name?: string }>({});
 
     // ── Dirty tracking ──
@@ -123,6 +142,10 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
         payment_status: paymentStatus,
         items,
         payment_advance: paymentAdvance,
+        tag,
+        vigencia_date: vigenciaDate,
+        tipo_pago: tipoPago,
+        comprobante,
       }),
       validate: async (): Promise<boolean> => {
         const newErrors: { customer_name?: string } = {};
@@ -224,6 +247,32 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
     const TABLE_COLS = ["CANT.", "DETALLE / DESCRIPCIÓN", "P/U (BS)", "TOTAL", "F. ENTREGA", ""];
     const COL_WIDTHS = ["72px", "1fr", "110px", "110px", "140px", "40px"];
 
+    const TAG_OPTIONS: Array<{ value: WorkTag; label: string }> = [
+      { value: "cotizacion", label: "Cotización" },
+      { value: "orden_trabajo", label: "Orden directa" },
+    ];
+
+    const pillStyle = (isSelected: boolean) =>
+      css({
+        padding: "8px 20px",
+        fontSize: "14px",
+        fontWeight: isSelected ? "600" : "500",
+        fontFamily: "var(--font-inter), sans-serif",
+        borderRadius: "20px",
+        border: isSelected
+          ? `2px solid ${theme.colors.buttonPrimaryFill}`
+          : `2px solid ${theme.colors.borderOpaque}`,
+        backgroundColor: isSelected ? theme.colors.buttonPrimaryFill : "transparent",
+        color: isSelected ? "#ffffff" : theme.colors.contentSecondary,
+        cursor: "pointer",
+        transition: "all 150ms",
+        whiteSpace: "nowrap" as const,
+        ":hover": {
+          borderColor: theme.colors.buttonPrimaryFill,
+          color: isSelected ? "#ffffff" : theme.colors.buttonPrimaryFill,
+        },
+      });
+
     return (
       <div
         className={css({
@@ -232,6 +281,29 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
           gap: "20px",
         })}
       >
+        {/* ── Tag toggle bar ── */}
+        <div
+          className={css({
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          })}
+        >
+          {TAG_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setTag(value);
+                markDirty();
+              }}
+              className={pillStyle(tag === value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         {/* ═══════════════════════════════════════════════════════════════════
             Card 1 — Información general
         ════════════════════════════════════════════════════════════════════ */}
@@ -320,6 +392,22 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
                 className={inputStyle}
               />
             </div>
+
+            {/* Vigencia date — only for cotizaciones */}
+            {tag === "cotizacion" && (
+              <div className={css({ flex: "0 0 200px" })}>
+                <label className={labelStyle}>Vigencia (vence)</label>
+                <input
+                  type="date"
+                  value={vigenciaDate}
+                  onChange={(e) => {
+                    setVigenciaDate(e.target.value);
+                    markDirty();
+                  }}
+                  className={inputStyle}
+                />
+              </div>
+            )}
           </div>
 
           {/* Row 2: Customer + Phone + Payment status */}
@@ -738,6 +826,86 @@ export const OrderForm = forwardRef<OrderFormHandle, OrderFormProps>(
             >
               + Agregar ítem
             </button>
+          </div>
+        </div>
+
+        {/* ═══════════════════════════════════════════════════════════════════
+            Card 4 — Cobro
+        ════════════════════════════════════════════════════════════════════ */}
+        <div className={cardStyle}>
+          <h3
+            className={css({
+              fontSize: "16px",
+              fontWeight: "700",
+              color: theme.colors.contentPrimary,
+              fontFamily: "var(--font-inter), sans-serif",
+              margin: "0 0 20px 0",
+            })}
+          >
+            Cobro
+          </h3>
+          <div
+            className={css({
+              display: "flex",
+              gap: "32px",
+              flexWrap: "wrap",
+            })}
+          >
+            {/* Tipo de pago pills */}
+            <div>
+              <label className={labelStyle}>Tipo de pago</label>
+              <div className={css({ display: "flex", gap: "8px" })}>
+                {(
+                  [
+                    { value: "contado" as TipoPago, label: "Contado" },
+                    { value: "qr" as TipoPago, label: "QR" },
+                  ] as Array<{ value: TipoPago; label: string }>
+                ).map(({ value, label }) => {
+                  const isSelected = tipoPago === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setTipoPago(value);
+                        markDirty();
+                      }}
+                      className={pillStyle(isSelected)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Comprobante pills */}
+            <div>
+              <label className={labelStyle}>Comprobante</label>
+              <div className={css({ display: "flex", gap: "8px" })}>
+                {(
+                  [
+                    { value: "factura" as Comprobante, label: "Con factura" },
+                    { value: "sin_factura" as Comprobante, label: "Sin factura" },
+                  ] as Array<{ value: Comprobante; label: string }>
+                ).map(({ value, label }) => {
+                  const isSelected = comprobante === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => {
+                        setComprobante(value);
+                        markDirty();
+                      }}
+                      className={pillStyle(isSelected)}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 

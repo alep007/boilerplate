@@ -4,7 +4,7 @@ import React from "react";
 import { type ColumnDef } from "@tanstack/react-table";
 import { useStyletron } from "baseui";
 import { Badge } from "@repo/ui";
-import { Order } from "@/entities/order/model/types";
+import { Order, WorkTag, CotizacionStatus } from "@/entities/order/model/types";
 import { useOrderStore } from "@/entities/order/model/store";
 import { useRouter, usePathname } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
@@ -38,11 +38,27 @@ function OrderNumberCell({ value }: { value: number }) {
   );
 }
 
-function TypeCell({ orderType }: { orderType?: "trabajo" | "entrega" | "cotizacion" }) {
-  const type = orderType ?? "trabajo";
-  const variant = type === "trabajo" ? "neutral" : "amber";
-  const label = type === "trabajo" ? "Trabajo" : "Cotización";
-  return <Badge label={label} variant={variant} />;
+function TypeCell({
+  tag,
+  cotizacionStatus,
+}: {
+  tag?: WorkTag;
+  cotizacionStatus?: CotizacionStatus;
+}) {
+  if (!tag || tag === "orden_trabajo") {
+    return <Badge label="Orden" variant="blue" />;
+  }
+  // tag === "cotizacion"
+  switch (cotizacionStatus) {
+    case "aceptada":
+      return <Badge label="Cotiz. Aceptada" variant="green" />;
+    case "rechazada":
+      return <Badge label="Cotiz. Rechazada" variant="red" />;
+    case "vencida":
+      return <Badge label="Cotiz. Vencida" variant="red" />;
+    default:
+      return <Badge label="Cotización" variant="amber" />;
+  }
 }
 
 function ClientCell({
@@ -163,12 +179,17 @@ function BalanceCell({
 function StatusCell({
   deliveryDate,
   productionStatus,
+  tag,
   t,
 }: {
   deliveryDate: string;
   productionStatus: string;
+  tag?: WorkTag;
   t: (key: string) => string;
 }) {
+  if (tag === "cotizacion") {
+    return <span>—</span>;
+  }
   const isDelivered = productionStatus === "delivered";
   const today = new Date().toISOString().slice(0, 10);
   const isPastDeadline = deliveryDate < today;
@@ -246,8 +267,13 @@ export function getOrderColumns(t: (key: any) => string): ColumnDef<Order, unkno
       accessorKey: "order_type",
       header: t("colType"),
       enableSorting: false,
-      size: 110,
-      cell: ({ row }) => <TypeCell orderType={row.original.order_type} />,
+      size: 130,
+      cell: ({ row }) => (
+        <TypeCell
+          tag={row.original.tag}
+          cotizacionStatus={row.original.cotizacion_status}
+        />
+      ),
     },
     {
       id: "customer_name",
@@ -315,6 +341,7 @@ export function getOrderColumns(t: (key: any) => string): ColumnDef<Order, unkno
         <StatusCell
           deliveryDate={row.original.delivery_date}
           productionStatus={row.original.production_status}
+          tag={row.original.tag}
           t={t}
         />
       ),

@@ -6,12 +6,18 @@ import { HeadingLarge, LabelMedium } from "baseui/typography";
 import { useTranslations } from "next-intl";
 import { useRouter, usePathname } from "next/navigation";
 import { Button } from "@repo/ui";
-import { useOrderList, OrderFilter } from "@/entities/order/lib/useOrderList";
+import { useOrderList, OrderFilter, TagFilter } from "@/entities/order/lib/useOrderList";
 import { useTableControls } from "@/shared/lib/useTableControls";
 import { OrderSearchInput } from "./OrderSearchInput";
 import { OrderFilters } from "./OrderFilters";
 import { OrderTable } from "./OrderTable";
 import { getOrderColumns } from "./columns";
+
+const TAG_FILTERS: { key: TagFilter; label: string; activeColor: string; activeBg: string }[] = [
+  { key: "all", label: "Todas", activeColor: "#ffffff", activeBg: "#374151" },
+  { key: "cotizaciones", label: "Cotizaciones", activeColor: "#ffffff", activeBg: "#D97706" },
+  { key: "ordenes", label: "Órdenes", activeColor: "#ffffff", activeBg: "#2563EB" },
+];
 
 export function OrderList() {
   const [css, theme] = useStyletron();
@@ -21,9 +27,12 @@ export function OrderList() {
   const locale = pathname.split("/")[1];
   const [, startTransition] = useTransition();
 
+  // Tag filter (Todas / Cotizaciones / Órdenes)
+  const [tagFilter, setTagFilter] = useState<TagFilter>("all");
+
   // Domain filter (Todas / Entrega hoy / Cobro pendiente / En producción)
   const [filter, setFilter] = useState<OrderFilter>("all");
-  const { orders } = useOrderList(filter);
+  const { orders } = useOrderList(filter, tagFilter);
 
   // TanStack Table controls search, sorting, and pagination over the domain-filtered rows
   const columns = useMemo(() => getOrderColumns(t), [t]);
@@ -33,7 +42,7 @@ export function OrderList() {
     initialPageSize: 10,
   });
 
-  const isFiltered = filter !== "all" || globalFilter !== "";
+  const isFiltered = filter !== "all" || tagFilter !== "all" || globalFilter !== "";
   const totalVisible = table.getFilteredRowModel().rows.length;
 
   return (
@@ -66,7 +75,44 @@ export function OrderList() {
         </Button>
       </div>
 
-      {/* ── Search + Filters ── */}
+      {/* ── Tag filter pills (Todas / Cotizaciones / Órdenes) ── */}
+      <div
+        className={css({
+          display: "flex",
+          gap: "8px",
+          flexWrap: "wrap",
+        })}
+      >
+        {TAG_FILTERS.map(({ key, label, activeColor, activeBg }) => {
+          const isActive = tagFilter === key;
+          return (
+            <button
+              key={key}
+              onClick={() => setTagFilter(key)}
+              className={css({
+                padding: "6px 16px",
+                borderRadius: "20px",
+                border: `1px solid ${isActive ? activeBg : theme.colors.borderOpaque}`,
+                backgroundColor: isActive ? activeBg : "transparent",
+                color: isActive ? activeColor : theme.colors.contentSecondary,
+                cursor: "pointer",
+                fontSize: "13px",
+                fontWeight: isActive ? "600" : "400",
+                fontFamily: "var(--font-inter), sans-serif",
+                transition: "all 0.15s ease",
+                ":hover": {
+                  borderColor: activeBg,
+                  color: isActive ? activeColor : activeBg,
+                },
+              })}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Search + Semantic Filters ── */}
       <div
         className={css({
           display: "flex",

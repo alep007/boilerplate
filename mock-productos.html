@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productos — GratiChaco</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f4f4f2;
+  --surface: #ffffff;
+  --surface2: #f9f9f7;
+  --surface3: #f2f2f0;
+  --border: rgba(0,0,0,0.08);
+  --border-med: rgba(0,0,0,0.13);
+  --border-strong: rgba(0,0,0,0.2);
+  --text: #111110;
+  --text-sec: #6b6b67;
+  --text-hint: #a0a09c;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --blue-text: #1d4ed8;
+  --blue-border: #bfdbfe;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --green-text: #15803d;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --amber-text: #92400e;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --red-text: #991b1b;
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+  --purple-text: #5b21b6;
+  --teal: #0d9488;
+  --teal-light: #f0fdfa;
+  --teal-text: #115e59;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 52px;
+  display: flex; align-items: center;
+  padding: 0 20px;
+  gap: 12px;
+}
+.topbar-logo { font-weight: 700; font-size: 15px; letter-spacing: -0.4px; color: var(--text); }
+.topbar-slash { color: var(--border-strong); font-size: 20px; font-weight: 200; }
+.topbar-crumb { font-size: 13px; color: var(--text-sec); cursor: pointer; }
+.topbar-crumb:hover { color: var(--text); }
+.topbar-crumb.active { color: var(--text); font-weight: 500; }
+.topbar-sep { flex: 1; }
+.topbar-user { width: 30px; height: 30px; border-radius: 50%; background: var(--blue-light); color: var(--blue-text); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+
+/* ── LAYOUT ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 13px;
+  border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500; font-family: inherit;
+  cursor: pointer; border: none;
+  transition: background 0.12s, box-shadow 0.12s, transform 0.1s;
+  white-space: nowrap; line-height: 1;
+}
+.btn:active { transform: scale(0.97); }
+.btn-ghost { background: var(--surface); border: 1px solid var(--border-med); color: var(--text-sec); }
+.btn-ghost:hover { background: var(--surface2); border-color: var(--border-strong); color: var(--text); }
+.btn-primary { background: var(--blue); color: #fff; box-shadow: 0 1px 2px rgba(37,99,235,0.3); }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-danger-ghost { background: transparent; border: 1px solid transparent; color: var(--text-hint); }
+.btn-danger-ghost:hover { background: var(--red-light); color: var(--red); border-color: transparent; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: var(--radius-sm); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-add-inline {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; color: var(--blue); background: none; border: none; cursor: pointer;
+  font-family: inherit; padding: 3px 0;
+}
+.btn-add-inline:hover { color: var(--blue-text); }
+
+/* ── BADGES / PILLS ── */
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 500; white-space: nowrap;
+}
+.badge-blue { background: var(--blue-light); color: var(--blue-text); }
+.badge-green { background: var(--green-light); color: var(--green-text); }
+.badge-amber { background: var(--amber-light); color: var(--amber-text); }
+.badge-purple { background: var(--purple-light); color: var(--purple-text); }
+.badge-teal { background: var(--teal-light); color: var(--teal-text); }
+.badge-gray { background: var(--surface3); color: var(--text-sec); border: 1px solid var(--border); }
+
+/* ── FORM ELEMENTS ── */
+.field-group { margin-bottom: 14px; }
+.field-label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.05em;
+  margin-bottom: 5px;
+}
+.field-label .req { color: var(--red); margin-left: 2px; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; padding: 8px 10px;
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-family: inherit;
+  background: var(--surface); color: var(--text);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+input::placeholder { color: var(--text-hint); }
+textarea { resize: vertical; min-height: 72px; }
+
+/* ── TOGGLE ── */
+.toggle-wrap { display: flex; align-items: center; gap: 8px; }
+.toggle {
+  position: relative; width: 34px; height: 19px;
+  background: var(--border-med); border-radius: 10px; cursor: pointer;
+  transition: background 0.2s; flex-shrink: 0;
+}
+.toggle.on { background: var(--blue); }
+.toggle::after {
+  content: ''; position: absolute;
+  width: 15px; height: 15px; border-radius: 50%; background: white;
+  top: 2px; left: 2px;
+  transition: left 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+.toggle.on::after { left: 17px; }
+.toggle-label { font-size: 12px; color: var(--text-sec); }
+
+/* ════════════════════════════════════
+   PAGE 1: PRODUCT LIST
+   ════════════════════════════════════ */
+.list-page { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+.list-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+.list-header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+.list-header p { font-size: 13px; color: var(--text-sec); margin-top: 3px; }
+
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.product-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-1px); }
+.product-card-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-md);
+  background: var(--blue-light); color: var(--blue-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; margin-bottom: 10px;
+}
+.product-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.product-card p { font-size: 12px; color: var(--text-sec); margin-bottom: 10px; }
+.product-card-footer { display: flex; align-items: center; justify-content: space-between; }
+.phase-count { font-size: 11px; color: var(--text-hint); }
+
+.new-product-card {
+  background: transparent;
+  border: 1.5px dashed var(--border-med);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; min-height: 140px;
+  transition: border-color 0.15s, background 0.15s;
+  color: var(--text-hint);
+}
+.new-product-card:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue-text); }
+.new-product-card span { font-size: 13px; font-weight: 500; }
+
+/* ════════════════════════════════════
+   PAGE 2: PRODUCT FORM
+   ════════════════════════════════════ */
+.form-page { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+
+.form-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.form-topbar-left h1 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+.form-topbar-left p { font-size: 13px; color: var(--text-sec); margin-top: 2px; }
+.form-topbar-right { display: flex; gap: 8px; }
+
+.section-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.section-header {
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+}
+.section-header h2 { font-size: 14px; font-weight: 600; }
+.section-header p { font-size: 12px; color: var(--text-sec); margin-top: 2px; }
+.section-body { padding: 18px; }
+
+.two-col { display: grid; grid-template-columns: 1fr 180px; gap: 14px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* ── PHASES ── */
+.phases-list { display: flex; flex-direction: column; }
+.phase-row {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.phase-row:last-child { border-bottom: none; }
+.phase-row.dragging { opacity: 0.5; }
+
+.phase-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+.phase-header:hover { background: var(--surface2); }
+.drag-handle {
+  color: var(--text-hint); cursor: grab; font-size: 16px; flex-shrink: 0;
+  padding: 2px 3px; border-radius: 3px;
+}
+.drag-handle:hover { background: var(--surface3); color: var(--text-sec); }
+.phase-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+.phase-name-input {
+  flex: 1; border: none; background: transparent; font-size: 13px;
+  font-weight: 500; color: var(--text); padding: 0; outline: none; cursor: text;
+}
+.phase-name-input:focus { background: var(--blue-light); padding: 2px 6px; border-radius: 4px; }
+.phase-meta { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.phase-field-count { font-size: 11px; color: var(--text-hint); white-space: nowrap; }
+.phase-expand-btn {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: none; background: transparent;
+  color: var(--text-hint); cursor: pointer; font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.1s, transform 0.2s;
+}
+.phase-expand-btn.open { transform: rotate(180deg); }
+.phase-expand-btn:hover { background: var(--surface3); }
+
+.phase-body {
+  display: none;
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  padding: 12px 14px 14px 38px;
+}
+.phase-body.open { display: block; }
+
+/* ── FIELDS ── */
+.fields-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.field-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.field-row-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px;
+}
+.field-type-icon {
+  width: 24px; height: 24px; border-radius: var(--radius-xs);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+}
+.field-row-name {
+  flex: 1; font-size: 13px; color: var(--text);
+  font-weight: 500; min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.field-row-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.icon-btn {
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  border: none; background: transparent; cursor: pointer;
+  color: var(--text-hint); font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.1s, color 0.1s;
+}
+.icon-btn:hover { background: var(--surface3); color: var(--text-sec); }
+.icon-btn.danger:hover { background: var(--red-light); color: var(--red); }
+.icon-btn.expand-field.open { color: var(--blue); background: var(--blue-light); }
+
+.field-config {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+  padding: 12px;
+}
+.field-config.open { display: block; }
+.field-config-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.field-config-grid.full { grid-template-columns: 1fr; }
+
+/* Options list */
+.options-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.option-row { display: flex; align-items: center; gap: 6px; }
+.option-row input { flex: 1; padding: 5px 8px; font-size: 12px; }
+.option-row .del-opt { color: var(--text-hint); cursor: pointer; font-size: 13px; padding: 3px; border-radius: 3px; }
+.option-row .del-opt:hover { color: var(--red); background: var(--red-light); }
+
+/* Table columns */
+.columns-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.col-row { display: flex; align-items: center; gap: 6px; }
+.col-row input { flex: 1; padding: 5px 8px; font-size: 12px; }
+.col-row select { width: 110px; padding: 5px 8px; font-size: 12px; }
+.col-row .del-col { color: var(--text-hint); cursor: pointer; font-size: 13px; padding: 3px; border-radius: 3px; }
+.col-row .del-col:hover { color: var(--red); background: var(--red-light); }
+
+/* ── ADD FIELD POPOVER ── */
+.add-field-area { position: relative; }
+.add-field-trigger {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 10px;
+  border: 1.5px dashed var(--border-med);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-hint);
+  cursor: pointer; width: 100%; font-family: inherit;
+  font-size: 12px;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.add-field-trigger:hover { border-color: var(--blue); background: var(--blue-light); color: var(--blue-text); }
+
+.field-type-picker {
+  display: none;
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-med);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  z-index: 50; overflow: hidden;
+}
+.field-type-picker.open { display: block; }
+.picker-header { padding: 10px 12px 6px; font-size: 11px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; }
+.picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+.picker-option {
+  background: var(--surface); padding: 10px 12px;
+  cursor: pointer; display: flex; align-items: center; gap: 8px;
+  transition: background 0.1s;
+}
+.picker-option:hover { background: var(--blue-light); }
+.picker-option-icon {
+  width: 28px; height: 28px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; flex-shrink: 0;
+}
+.picker-option-text .name { font-size: 13px; font-weight: 500; }
+.picker-option-text .desc { font-size: 11px; color: var(--text-hint); }
+.picker-new-field-form {
+  display: none; padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+}
+.picker-new-field-form.open { display: block; }
+.picker-new-field-form .form-row { display: flex; gap: 6px; align-items: center; }
+.picker-new-field-form input { flex: 1; padding: 7px 9px; font-size: 13px; }
+.picker-selected-type {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px; border-radius: var(--radius-sm);
+  font-size: 12px; font-weight: 500; margin-bottom: 8px;
+}
+
+/* ── ADD PHASE ── */
+.add-phase-row {
+  display: flex; gap: 8px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface2);
+}
+.add-phase-row input { flex: 1; padding: 7px 10px; font-size: 13px; }
+
+/* ── EMPTY STATE ── */
+.phases-empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--text-hint);
+  font-size: 13px;
+}
+.phases-empty .empty-icon { font-size: 28px; margin-bottom: 8px; }
+
+/* ── SAVE BAR ── */
+.save-bar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  z-index: 100; box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+}
+.save-bar-info { font-size: 13px; color: var(--text-sec); }
+.save-bar-actions { display: flex; gap: 8px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 72px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #111; color: #fff;
+  padding: 9px 16px; border-radius: var(--radius-md);
+  font-size: 13px; font-weight: 500;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 300; white-space: nowrap;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── FIELD TYPE COLORS ── */
+.ft-text { background: var(--surface3); color: var(--text-sec); }
+.ft-number { background: #fef3c7; color: #92400e; }
+.ft-select { background: var(--blue-light); color: var(--blue-text); }
+.ft-multiselect { background: var(--purple-light); color: var(--purple-text); }
+.ft-user { background: var(--green-light); color: var(--green-text); }
+.ft-table { background: var(--teal-light); color: var(--teal-text); }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="topbar-logo">GratiChaco</span>
+  <span class="topbar-slash">/</span>
+  <span class="topbar-crumb" onclick="showPage('list')" id="crumb-list">Productos</span>
+  <span class="topbar-slash" id="crumb-sep" style="display:none">/</span>
+  <span class="topbar-crumb active" id="crumb-form" style="display:none"></span>
+  <span class="topbar-sep"></span>
+  <div class="topbar-user">AC</div>
+</div>
+
+<!-- ════════════════════ PAGE: LIST ════════════════════ -->
+<div class="page active" id="page-list">
+  <div class="list-page">
+    <div class="list-header">
+      <div>
+        <h1>Catálogo de productos</h1>
+        <p>Define los tipos de producto y sus procesos de producción</p>
+      </div>
+      <button class="btn btn-primary" onclick="showPage('form-new')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nuevo producto
+      </button>
+    </div>
+
+    <div class="product-grid" id="product-grid">
+      <!-- Pre-loaded products -->
+      <div class="product-card" onclick="showPage('form-edit', 0)">
+        <div class="product-card-icon">🏷</div>
+        <h3>Etiqueta plastificada</h3>
+        <p>Impresión offset, plastificado, troquelado</p>
+        <div class="product-card-footer">
+          <span class="phase-count">5 fases · 11 campos</span>
+          <span class="badge badge-green">Activo</span>
+        </div>
+      </div>
+      <div class="product-card" onclick="showPage('form-edit', 1)">
+        <div class="product-card-icon">📗</div>
+        <h3>Libro encuadernado</h3>
+        <p>Tapa full color, interior en papel ahuesado</p>
+        <div class="product-card-footer">
+          <span class="phase-count">5 fases · 9 campos</span>
+          <span class="badge badge-green">Activo</span>
+        </div>
+      </div>
+      <div class="product-card" onclick="showPage('form-edit', 2)">
+        <div class="product-card-icon">🃏</div>
+        <h3>Tarjeta de presentación</h3>
+        <p>Couche o triplex, barniz UV opcional</p>
+        <div class="product-card-footer">
+          <span class="phase-count">4 fases · 8 campos</span>
+          <span class="badge badge-amber">Borrador</span>
+        </div>
+      </div>
+
+      <!-- New product card -->
+      <div class="new-product-card" onclick="showPage('form-new')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Nuevo producto</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════ PAGE: FORM ════════════════════ -->
+<div class="page" id="page-form">
+  <div class="form-page">
+
+    <!-- Form top -->
+    <div class="form-topbar">
+      <div class="form-topbar-left">
+        <h1 id="form-title">Nuevo producto</h1>
+        <p id="form-subtitle">Define el producto, sus fases y campos de la orden de trabajo</p>
+      </div>
+      <div class="form-topbar-right">
+        <button class="btn btn-ghost" onclick="showPage('list')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveProduct()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Guardar producto
+        </button>
+      </div>
+    </div>
+
+    <!-- Basic info -->
+    <div class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>Información básica</h2>
+        </div>
+      </div>
+      <div class="section-body">
+        <div class="two-col">
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Nombre del producto <span class="req">*</span></label>
+            <input type="text" id="product-name" placeholder="Ej. Etiqueta plastificada">
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label class="field-label">Precio mínimo (Bs)</label>
+            <input type="number" id="product-price" placeholder="0.00" step="0.01">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Phases -->
+    <div class="section-card">
+      <div class="section-header">
+        <div>
+          <h2>Fases de producción</h2>
+          <p>Cada fase aparecerá como un paso en el formulario de la orden de trabajo</p>
+        </div>
+      </div>
+
+      <!-- Phases list -->
+      <div class="phases-list" id="phases-list">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="phases-empty" id="phases-empty" style="display:none;">
+        <div class="empty-icon">📋</div>
+        <div>No hay fases configuradas.</div>
+        <div style="font-size:12px; margin-top:4px;">Agregá la primera fase usando el campo de abajo.</div>
+      </div>
+
+      <!-- Add phase -->
+      <div class="add-phase-row">
+        <input type="text" id="new-phase-input" placeholder="Nombre de la nueva fase... (ej. Diseño, Máquina, Materiales)" onkeydown="if(event.key==='Enter') addPhase()">
+        <button class="btn btn-ghost btn-sm" onclick="addPhase()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar fase
+        </button>
+      </div>
+    </div>
+
+    <!-- Snapshot notice -->
+    <div style="display:flex; align-items:flex-start; gap:10px; padding:12px 14px; background:var(--amber-light); border:1px solid #fde68a; border-radius:var(--radius-md); margin-bottom:16px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" style="flex-shrink:0; margin-top:1px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>
+        <div style="font-size:13px; font-weight:600; color:#92400e;">Versionado automático</div>
+        <div style="font-size:12px; color:#b45309; margin-top:2px;">Al guardar cambios, las órdenes de trabajo existentes no se modifican. Cada OT guarda un snapshot de la configuración en el momento de su creación.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Save bar -->
+  <div class="save-bar">
+    <div class="save-bar-info" id="save-bar-info">Sin cambios</div>
+    <div class="save-bar-actions">
+      <button class="btn btn-ghost" onclick="showPage('list')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveProduct()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Guardar producto
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ══════════════════════════════════════════
+   DATA MODEL
+   ══════════════════════════════════════════ */
+const FIELD_TYPES = [
+  { id: 'text',        label: 'Texto libre',     icon: '✏️', desc: 'Entrada libre de texto',           cls: 'ft-text' },
+  { id: 'number',      label: 'Número',           icon: '🔢', desc: 'Valor numérico',                   cls: 'ft-number' },
+  { id: 'select',      label: 'Selección única',  icon: '☑️', desc: 'Una opción de una lista',          cls: 'ft-select' },
+  { id: 'multiselect', label: 'Multi-selección',  icon: '✅', desc: 'Varias opciones de una lista',     cls: 'ft-multiselect' },
+  { id: 'user',        label: 'Usuario',          icon: '👤', desc: 'Empleado del sistema',             cls: 'ft-user' },
+  { id: 'table',       label: 'Tabla',            icon: '📊', desc: 'Filas con columnas configurables', cls: 'ft-table' },
+];
+
+const SAMPLE_PRODUCTS = [
+  {
+    name: 'Etiqueta plastificada',
+    price: 0.40,
+    phases: [
+      { name: 'Diseño', fields: [
+        { id: 'f1', name: 'Origen del diseño', type: 'select', required: true, options: ['Cliente provee', 'Empleado diseña'] },
+        { id: 'f2', name: 'Responsable', type: 'user', required: false },
+        { id: 'f3', name: 'Referencia de archivo', type: 'text', required: false },
+      ]},
+      { name: 'Tipo de máquina', fields: [
+        { id: 'f4', name: 'Máquina', type: 'select', required: true, options: ['Offset 2 colores', 'Offset 4 colores', 'Digital', 'Serigrafía'] },
+        { id: 'f5', name: 'Colores CMYK', type: 'multiselect', required: false, options: ['C', 'M', 'Y', 'K'] },
+        { id: 'f6', name: 'Color especial / Pantone', type: 'text', required: false },
+      ]},
+      { name: 'Materiales', fields: [
+        { id: 'f7', name: 'Materiales e insumos', type: 'table', required: false, columns: [{ name: 'Material', type: 'text' }, { name: 'Cantidad', type: 'number' }, { name: 'Unidad', type: 'text' }] },
+      ]},
+      { name: 'Acabados', fields: [
+        { id: 'f8', name: 'Acabados aplicados', type: 'table', required: false, columns: [{ name: 'Acabado', type: 'text' }, { name: 'Desde', type: 'number' }, { name: 'Hasta', type: 'number' }] },
+      ]},
+      { name: 'Troquelado', fields: [
+        { id: 'f9', name: 'Estado del troquel', type: 'select', required: true, options: ['Existe', 'Nuevo'] },
+        { id: 'f10', name: 'Código de troquel', type: 'text', required: false },
+        { id: 'f11', name: 'Dimensiones (cm)', type: 'text', required: false },
+      ]},
+    ]
+  },
+];
+
+/* ══════════════════════════════════════════
+   STATE
+   ══════════════════════════════════════════ */
+let currentPhases = [];
+let fieldIdCounter = 100;
+let activePicker = null; // { phaseIdx, selectedType }
+let isDirty = false;
+
+/* ══════════════════════════════════════════
+   PAGE ROUTING
+   ══════════════════════════════════════════ */
+function showPage(page, productIdx) {
+  document.getElementById('page-list').classList.remove('active');
+  document.getElementById('page-form').classList.remove('active');
+
+  const crumbSep = document.getElementById('crumb-sep');
+  const crumbForm = document.getElementById('crumb-form');
+
+  if (page === 'list') {
+    document.getElementById('page-list').classList.add('active');
+    crumbSep.style.display = 'none';
+    crumbForm.style.display = 'none';
+    document.getElementById('crumb-list').classList.add('active');
+  } else {
+    document.getElementById('page-form').classList.add('active');
+    document.getElementById('crumb-list').classList.remove('active');
+    crumbSep.style.display = '';
+    crumbForm.style.display = '';
+
+    if (page === 'form-new') {
+      document.getElementById('form-title').textContent = 'Nuevo producto';
+      document.getElementById('form-subtitle').textContent = 'Define el producto, sus fases y campos de la orden de trabajo';
+      crumbForm.textContent = 'Nuevo producto';
+      document.getElementById('product-name').value = '';
+      document.getElementById('product-price').value = '';
+      currentPhases = [
+        { id: uid(), name: 'Diseño', open: true, fields: [] },
+        { id: uid(), name: 'Tipo de máquina', open: false, fields: [] },
+        { id: uid(), name: 'Materiales', open: false, fields: [] },
+        { id: uid(), name: 'Acabados', open: false, fields: [] },
+        { id: uid(), name: 'Troquelado', open: false, fields: [] },
+      ];
+    } else if (page === 'form-edit') {
+      const p = SAMPLE_PRODUCTS[productIdx || 0];
+      document.getElementById('form-title').textContent = p.name;
+      document.getElementById('form-subtitle').textContent = 'Editando producto';
+      crumbForm.textContent = p.name;
+      document.getElementById('product-name').value = p.name;
+      document.getElementById('product-price').value = p.price;
+      currentPhases = p.phases.map(ph => ({
+        id: uid(),
+        name: ph.name,
+        open: false,
+        fields: ph.fields.map(f => ({ ...f, id: uid() }))
+      }));
+      if (currentPhases.length) currentPhases[0].open = true;
+    }
+
+    isDirty = false;
+    updateSaveBar();
+    renderPhases();
+  }
+}
+
+function uid() { return 'id_' + (fieldIdCounter++); }
+
+/* ══════════════════════════════════════════
+   RENDER PHASES
+   ══════════════════════════════════════════ */
+function renderPhases() {
+  const list = document.getElementById('phases-list');
+  const empty = document.getElementById('phases-empty');
+  list.innerHTML = '';
+
+  if (currentPhases.length === 0) {
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  currentPhases.forEach((phase, pIdx) => {
+    list.appendChild(buildPhaseEl(phase, pIdx));
+  });
+}
+
+function buildPhaseEl(phase, pIdx) {
+  const row = document.createElement('div');
+  row.className = 'phase-row';
+  row.id = 'phase-' + phase.id;
+
+  /* Header */
+  const header = document.createElement('div');
+  header.className = 'phase-header';
+  header.innerHTML = `
+    <span class="drag-handle" title="Arrastrar para reordenar">⠿</span>
+    <span class="phase-dot"></span>
+    <input class="phase-name-input" type="text" value="${esc(phase.name)}"
+      onchange="renamePhase('${phase.id}', this.value)" onclick="event.stopPropagation()" placeholder="Nombre de la fase">
+    <div class="phase-meta">
+      <span class="phase-field-count">${fieldCountLabel(phase)}</span>
+      <button class="icon-btn danger" title="Eliminar fase" onclick="deletePhase('${phase.id}', event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+      <button class="phase-expand-btn ${phase.open ? 'open' : ''}" id="expand-${phase.id}"
+        onclick="togglePhase('${phase.id}', event)" title="${phase.open ? 'Colapsar' : 'Expandir'}">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+    </div>
+  `;
+  header.onclick = () => togglePhase(phase.id);
+
+  /* Body */
+  const body = document.createElement('div');
+  body.className = 'phase-body' + (phase.open ? ' open' : '');
+  body.id = 'body-' + phase.id;
+
+  /* Fields list */
+  const fieldsList = document.createElement('div');
+  fieldsList.className = 'fields-list';
+  fieldsList.id = 'fields-' + phase.id;
+
+  phase.fields.forEach(field => {
+    fieldsList.appendChild(buildFieldEl(field, phase.id));
+  });
+
+  /* Add field area */
+  const addArea = document.createElement('div');
+  addArea.className = 'add-field-area';
+  addArea.id = 'add-area-' + phase.id;
+  addArea.innerHTML = buildAddFieldHTML(phase.id);
+
+  body.append(fieldsList, addArea);
+  row.append(header, body);
+  return row;
+}
+
+function fieldCountLabel(phase) {
+  const n = phase.fields.length;
+  if (n === 0) return 'Sin campos';
+  return n === 1 ? '1 campo' : n + ' campos';
+}
+
+/* ══════════════════════════════════════════
+   FIELD ELEMENT
+   ══════════════════════════════════════════ */
+function buildFieldEl(field, phaseId) {
+  const ft = FIELD_TYPES.find(t => t.id === field.type) || FIELD_TYPES[0];
+  const wrap = document.createElement('div');
+  wrap.className = 'field-row';
+  wrap.id = 'field-' + field.id;
+
+  let configHTML = buildFieldConfigHTML(field);
+
+  wrap.innerHTML = `
+    <div class="field-row-header">
+      <span class="field-type-icon ${ft.cls}" title="${ft.label}">${ft.icon}</span>
+      <span class="field-row-name">${esc(field.name)}</span>
+      <div class="field-row-actions">
+        ${field.required ? '<span class="badge badge-amber" style="font-size:10px; padding:1px 6px;">Obligatorio</span>' : '<span class="badge badge-gray" style="font-size:10px; padding:1px 6px;">Opcional</span>'}
+        <button class="icon-btn expand-field ${field._open ? 'open' : ''}" title="Configurar campo"
+          onclick="toggleFieldConfig('${field.id}', '${phaseId}', event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+        </button>
+        <button class="icon-btn danger" title="Eliminar campo"
+          onclick="deleteField('${field.id}', '${phaseId}', event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="field-config ${field._open ? 'open' : ''}" id="config-${field.id}">
+      ${configHTML}
+    </div>
+  `;
+  return wrap;
+}
+
+function buildFieldConfigHTML(field) {
+  const ft = FIELD_TYPES.find(t => t.id === field.type) || FIELD_TYPES[0];
+  let extra = '';
+
+  if (field.type === 'select' || field.type === 'multiselect') {
+    const opts = (field.options || []).map(o => `
+      <div class="option-row">
+        <input type="text" value="${esc(o)}" placeholder="Opción..." onchange="updateOption('${field.id}', this)">
+        <span class="del-opt" onclick="removeOption('${field.id}', this)" title="Eliminar">×</span>
+      </div>`).join('');
+    extra = `
+      <div style="margin-top:10px;">
+        <div class="field-label" style="margin-bottom:5px;">Opciones</div>
+        <div class="options-list" id="options-${field.id}">${opts}</div>
+        <button class="btn-add-inline" onclick="addOption('${field.id}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar opción
+        </button>
+      </div>`;
+  }
+
+  if (field.type === 'table') {
+    const cols = (field.columns || []).map(c => `
+      <div class="col-row">
+        <input type="text" value="${esc(c.name)}" placeholder="Nombre de columna...">
+        <select>
+          <option ${c.type === 'text' ? 'selected' : ''} value="text">Texto</option>
+          <option ${c.type === 'number' ? 'selected' : ''} value="number">Número</option>
+          <option ${c.type === 'select' ? 'selected' : ''} value="select">Selección</option>
+        </select>
+        <span class="del-col" onclick="removeColumn('${field.id}', this)" title="Eliminar">×</span>
+      </div>`).join('');
+    extra = `
+      <div style="margin-top:10px;">
+        <div class="field-label" style="margin-bottom:5px;">Columnas de la tabla</div>
+        <div class="columns-list" id="columns-${field.id}">${cols}</div>
+        <button class="btn-add-inline" onclick="addColumn('${field.id}')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Agregar columna
+        </button>
+      </div>`;
+  }
+
+  return `
+    <div class="field-config-grid">
+      <div>
+        <div class="field-label">Nombre del campo</div>
+        <input type="text" value="${esc(field.name)}" placeholder="Nombre..." onchange="updateFieldName('${field.id}', this.value)">
+      </div>
+      <div>
+        <div class="field-label">Tipo</div>
+        <div style="display:flex; align-items:center; gap:6px; padding:7px 10px; background:var(--surface3); border-radius:var(--radius-sm); font-size:13px;">
+          <span>${ft.icon}</span> <span>${ft.label}</span>
+        </div>
+      </div>
+    </div>
+    <div class="toggle-wrap">
+      <div class="toggle ${field.required ? 'on' : ''}" onclick="toggleRequired('${field.id}', this)"></div>
+      <span class="toggle-label">Campo obligatorio</span>
+    </div>
+    ${extra}
+  `;
+}
+
+/* ══════════════════════════════════════════
+   ADD FIELD PICKER HTML
+   ══════════════════════════════════════════ */
+function buildAddFieldHTML(phaseId) {
+  const typeOptions = FIELD_TYPES.map(ft => `
+    <div class="picker-option" onclick="selectFieldType('${phaseId}', '${ft.id}')">
+      <div class="picker-option-icon ${ft.cls}">${ft.icon}</div>
+      <div class="picker-option-text">
+        <div class="name">${ft.label}</div>
+        <div class="desc">${ft.desc}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <button class="add-field-trigger" onclick="openPicker('${phaseId}', event)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Agregar campo
+    </button>
+    <div class="field-type-picker" id="picker-${phaseId}">
+      <div class="picker-header">Elegir tipo de campo</div>
+      <div class="picker-grid">${typeOptions}</div>
+      <div class="picker-new-field-form" id="picker-form-${phaseId}">
+        <div id="picker-selected-${phaseId}" class="picker-selected-type"></div>
+        <div class="form-row">
+          <input type="text" id="new-field-name-${phaseId}" placeholder="Nombre del campo..."
+            onkeydown="if(event.key==='Enter') confirmAddField('${phaseId}')">
+          <button class="btn btn-primary btn-sm" onclick="confirmAddField('${phaseId}')">Agregar</button>
+          <button class="btn btn-ghost btn-sm" onclick="closePicker('${phaseId}')">✕</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   PHASE ACTIONS
+   ══════════════════════════════════════════ */
+function togglePhase(phaseId, event) {
+  if (event) event.stopPropagation();
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (!phase) return;
+  phase.open = !phase.open;
+  const body = document.getElementById('body-' + phaseId);
+  const btn = document.getElementById('expand-' + phaseId);
+  if (body) body.classList.toggle('open', phase.open);
+  if (btn) btn.classList.toggle('open', phase.open);
+}
+
+function renamePhase(phaseId, name) {
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (phase) { phase.name = name; markDirty(); }
+}
+
+function deletePhase(phaseId, event) {
+  event.stopPropagation();
+  if (!confirm('¿Eliminar esta fase y todos sus campos?')) return;
+  currentPhases = currentPhases.filter(p => p.id !== phaseId);
+  renderPhases();
+  markDirty();
+}
+
+function addPhase() {
+  const input = document.getElementById('new-phase-input');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  currentPhases.push({ id: uid(), name, open: true, fields: [] });
+  input.value = '';
+  renderPhases();
+  markDirty();
+  // Scroll to new phase
+  setTimeout(() => {
+    const last = document.querySelector('#phases-list .phase-row:last-child');
+    if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 100);
+}
+
+/* ══════════════════════════════════════════
+   FIELD PICKER
+   ══════════════════════════════════════════ */
+function openPicker(phaseId, event) {
+  event.stopPropagation();
+  // Close any open picker
+  if (activePicker && activePicker !== phaseId) closePicker(activePicker);
+  activePicker = phaseId;
+  const picker = document.getElementById('picker-' + phaseId);
+  if (picker) picker.classList.add('open');
+}
+
+function closePicker(phaseId) {
+  const picker = document.getElementById('picker-' + phaseId);
+  const form = document.getElementById('picker-form-' + phaseId);
+  if (picker) picker.classList.remove('open');
+  if (form) form.classList.remove('open');
+  activePicker = null;
+}
+
+function selectFieldType(phaseId, typeId) {
+  const ft = FIELD_TYPES.find(t => t.id === typeId);
+  if (!ft) return;
+  activePicker = phaseId;
+  // Store selected type
+  document.getElementById('picker-' + phaseId).dataset.selectedType = typeId;
+  // Show label
+  const sel = document.getElementById('picker-selected-' + phaseId);
+  sel.innerHTML = `<span class="picker-option-icon ${ft.cls}" style="width:22px;height:22px;font-size:12px;">${ft.icon}</span> <strong>${ft.label}</strong>`;
+  // Show form
+  const form = document.getElementById('picker-form-' + phaseId);
+  if (form) { form.classList.add('open'); }
+  setTimeout(() => {
+    const inp = document.getElementById('new-field-name-' + phaseId);
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function confirmAddField(phaseId) {
+  const nameInput = document.getElementById('new-field-name-' + phaseId);
+  const name = nameInput ? nameInput.value.trim() : '';
+  if (!name) { if (nameInput) { nameInput.focus(); nameInput.style.borderColor = 'var(--red)'; } return; }
+
+  const picker = document.getElementById('picker-' + phaseId);
+  const typeId = picker ? picker.dataset.selectedType : 'text';
+  const ft = FIELD_TYPES.find(t => t.id === typeId) || FIELD_TYPES[0];
+
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (!phase) return;
+
+  const newField = {
+    id: uid(),
+    name,
+    type: typeId,
+    required: false,
+    _open: false,
+    options: (typeId === 'select' || typeId === 'multiselect') ? ['Opción 1'] : undefined,
+    columns: typeId === 'table' ? [{ name: 'Columna 1', type: 'text' }] : undefined,
+  };
+
+  phase.fields.push(newField);
+  closePicker(phaseId);
+  renderPhases();
+  markDirty();
+  showToast(`Campo "${name}" agregado`);
+}
+
+/* ══════════════════════════════════════════
+   FIELD ACTIONS
+   ══════════════════════════════════════════ */
+function toggleFieldConfig(fieldId, phaseId, event) {
+  event.stopPropagation();
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (!phase) return;
+  const field = phase.fields.find(f => f.id === fieldId);
+  if (!field) return;
+  field._open = !field._open;
+  const config = document.getElementById('config-' + fieldId);
+  const btn = document.querySelector(`#field-${fieldId} .expand-field`);
+  if (config) config.classList.toggle('open', field._open);
+  if (btn) btn.classList.toggle('open', field._open);
+}
+
+function deleteField(fieldId, phaseId, event) {
+  event.stopPropagation();
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (!phase) return;
+  const field = phase.fields.find(f => f.id === fieldId);
+  const name = field ? field.name : 'este campo';
+  if (!confirm(`¿Eliminar el campo "${name}"?`)) return;
+  phase.fields = phase.fields.filter(f => f.id !== fieldId);
+  const fieldEl = document.getElementById('field-' + fieldId);
+  if (fieldEl) fieldEl.remove();
+  updatePhaseFieldCount(phaseId);
+  markDirty();
+}
+
+function updateFieldName(fieldId, name) {
+  for (const phase of currentPhases) {
+    const field = phase.fields.find(f => f.id === fieldId);
+    if (field) { field.name = name; markDirty(); break; }
+  }
+}
+
+function toggleRequired(fieldId, toggleEl) {
+  toggleEl.classList.toggle('on');
+  for (const phase of currentPhases) {
+    const field = phase.fields.find(f => f.id === fieldId);
+    if (field) { field.required = toggleEl.classList.contains('on'); markDirty(); break; }
+  }
+  // Update badge
+  const row = document.getElementById('field-' + fieldId);
+  if (row) {
+    const badge = row.querySelector('.field-row-actions .badge');
+    if (badge) {
+      badge.textContent = toggleEl.classList.contains('on') ? 'Obligatorio' : 'Opcional';
+      badge.className = 'badge ' + (toggleEl.classList.contains('on') ? 'badge-amber' : 'badge-gray');
+      badge.style.fontSize = '10px'; badge.style.padding = '1px 6px';
+    }
+  }
+}
+
+/* Options */
+function addOption(fieldId) {
+  const list = document.getElementById('options-' + fieldId);
+  if (!list) return;
+  const row = document.createElement('div');
+  row.className = 'option-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Nueva opción..." autofocus>
+    <span class="del-opt" onclick="removeOption('${fieldId}', this)" title="Eliminar">×</span>
+  `;
+  list.appendChild(row);
+  row.querySelector('input').focus();
+  markDirty();
+}
+
+function removeOption(fieldId, btn) {
+  const row = btn.closest('.option-row');
+  const list = row.parentElement;
+  if (list.querySelectorAll('.option-row').length <= 1) { showToast('Debe haber al menos una opción'); return; }
+  row.remove();
+  markDirty();
+}
+
+function updateOption() { markDirty(); }
+
+/* Columns */
+function addColumn(fieldId) {
+  const list = document.getElementById('columns-' + fieldId);
+  if (!list) return;
+  const row = document.createElement('div');
+  row.className = 'col-row';
+  row.innerHTML = `
+    <input type="text" placeholder="Nombre de columna...">
+    <select><option value="text">Texto</option><option value="number">Número</option><option value="select">Selección</option></select>
+    <span class="del-col" onclick="removeColumn('${fieldId}', this)" title="Eliminar">×</span>
+  `;
+  list.appendChild(row);
+  row.querySelector('input').focus();
+  markDirty();
+}
+
+function removeColumn(fieldId, btn) {
+  const row = btn.closest('.col-row');
+  const list = row.parentElement;
+  if (list.querySelectorAll('.col-row').length <= 1) { showToast('Debe haber al menos una columna'); return; }
+  row.remove();
+  markDirty();
+}
+
+function updatePhaseFieldCount(phaseId) {
+  const phase = currentPhases.find(p => p.id === phaseId);
+  if (!phase) return;
+  const el = document.querySelector(`#phase-${phase.id} .phase-field-count`);
+  if (el) el.textContent = fieldCountLabel(phase);
+}
+
+/* ══════════════════════════════════════════
+   SAVE
+   ══════════════════════════════════════════ */
+function markDirty() {
+  isDirty = true;
+  updateSaveBar();
+}
+
+function updateSaveBar() {
+  const info = document.getElementById('save-bar-info');
+  if (info) info.textContent = isDirty ? 'Cambios sin guardar' : 'Sin cambios';
+}
+
+function saveProduct() {
+  const name = document.getElementById('product-name').value.trim();
+  if (!name) {
+    document.getElementById('product-name').focus();
+    document.getElementById('product-name').style.borderColor = 'var(--red)';
+    showToast('⚠️ El nombre del producto es obligatorio');
+    return;
+  }
+  document.getElementById('product-name').style.borderColor = '';
+
+  // Simulate save
+  isDirty = false;
+  updateSaveBar();
+  showToast('✓ Producto guardado correctamente');
+  setTimeout(() => showPage('list'), 1200);
+}
+
+/* ══════════════════════════════════════════
+   UTILS
+   ══════════════════════════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Close picker on outside click
+document.addEventListener('click', (e) => {
+  if (activePicker) {
+    const area = document.getElementById('add-area-' + activePicker);
+    if (area && !area.contains(e.target)) closePicker(activePicker);
+  }
+});
+
+// Init
+showPage('list');
+</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, ShieldAlert, ClipboardList } from "lucide-react";
+import { LayoutDashboard, Users, ShieldAlert, ClipboardList, Package } from "lucide-react";
 import React from "react";
 
 export type NavItem = {
@@ -23,6 +23,13 @@ export const NAVIGATION_CONFIG: NavItem[] = [
     labelKey: "orders",
     icon: ClipboardList,
     requiredPermission: "viewOrdersModule",
+  },
+  {
+    id: "products",
+    path: "/products",
+    labelKey: "products",
+    icon: Package,
+    requiredPermission: "viewProductsModule",
   },
   {
     id: "users",

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generar Órdenes de Trabajo — COT-2026-031</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f5f3;
+    --surface: #ffffff;
+    --surface2: #f9f9f7;
+    --border: rgba(0,0,0,0.1);
+    --border-med: rgba(0,0,0,0.15);
+    --text: #1a1a18;
+    --text-sec: #6b6b67;
+    --text-hint: #9b9b97;
+    --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-text: #1d4ed8;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --green-text: #15803d;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-text: #b45309;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ─── TOP BAR ─── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .topbar-logo { font-weight: 600; font-size: 15px; letter-spacing: -0.3px; }
+  .topbar-sep { color: var(--border-med); font-size: 18px; }
+  .topbar-title { font-size: 14px; color: var(--text-sec); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ─── LAYOUT ─── */
+  .layout { display: grid; grid-template-columns: 1fr 300px; gap: 20px; max-width: 1100px; margin: 0 auto; padding: 24px 24px 60px; }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ─── BUTTONS ─── */
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-md); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; white-space: nowrap; }
+  .btn:active { transform: scale(0.98); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border-med); color: var(--text-sec); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; transform: none; }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-icon { padding: 6px; border-radius: var(--radius-sm); }
+
+  /* ─── CARDS ─── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); overflow: hidden; }
+
+  /* ─── COTIZ BANNER ─── */
+  .cotiz-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+  }
+  .cotiz-banner .label { font-size: 11px; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; }
+  .cotiz-banner .value { font-size: 14px; font-weight: 500; }
+  .cotiz-banner .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; background: var(--green-bg); color: var(--green-text); }
+  .cotiz-sep { width: 1px; height: 28px; background: var(--border); }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .progress-info { display: flex; gap: 20px; align-items: center; }
+  .progress-stat { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-amber { background: var(--amber); }
+  .dot-green { background: var(--green); }
+  .progress-track { flex: 1; height: 4px; background: var(--border); border-radius: 2px; max-width: 140px; }
+  .progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* ─── ITEM CARDS ─── */
+  .items-list { display: flex; flex-direction: column; gap: 8px; }
+  .item-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); transition: border-color 0.15s; }
+  .item-card.active { border-color: var(--blue); }
+  .item-card.done { border-color: var(--green); }
+
+  .item-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface);
+    transition: background 0.1s;
+  }
+  .item-header:hover { background: var(--surface2); }
+
+  .item-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .item-card.done .item-num { background: var(--green-bg); color: var(--green-text); }
+
+  .item-info { flex: 1; min-width: 0; }
+  .item-name { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-desc { font-size: 12px; color: var(--text-sec); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .item-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; white-space: nowrap; }
+  .pill-neutral { background: var(--surface2); color: var(--text-sec); border: 1px solid var(--border); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .pill-green { background: var(--green-bg); color: var(--green-text); }
+  .pill-blue { background: var(--blue-bg); color: var(--blue-text); }
+
+  .chevron { font-size: 16px; color: var(--text-hint); transition: transform 0.2s; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  /* ─── ITEM BODY ─── */
+  .item-body { display: none; border-top: 1px solid var(--border); }
+  .item-body.open { display: block; }
+
+  /* ─── PHASE TABS ─── */
+  .phase-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .phase-tabs::-webkit-scrollbar { display: none; }
+
+  .phase-tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 8px;
+    text-align: center;
+    font-size: 12px;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    color: var(--text-hint);
+    white-space: nowrap;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .phase-tab:last-child { border-right: none; }
+  .phase-tab:hover { background: var(--surface); color: var(--text-sec); }
+  .phase-tab.active { background: var(--surface); color: var(--text); font-weight: 500; }
+  .phase-tab.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--blue); }
+  .phase-tab.done { color: var(--green-text); }
+  .phase-tab.done::before { content: '✓ '; font-size: 10px; }
+
+  /* ─── PHASE CONTENT ─── */
+  .phase-content { padding: 18px; display: none; }
+  .phase-content.active { display: block; }
+
+  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .field-grid.full { grid-template-columns: 1fr; }
+  .field-grid.thirds { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field-label { font-size: 11px; font-weight: 500; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+
+  .radio-group { display: flex; gap: 6px; }
+  .radio-opt {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--border-med);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text-sec);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .radio-opt:hover { border-color: #93c5fd; background: #eff6ff; }
+  .radio-opt.selected { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-text); font-weight: 500; }
+
+  .toggle-group { display: flex; gap: 6px; flex-wrap: wrap; }
+  .toggle-chip {
+    padding: 5px 12px;
+    border: 1px solid var(--border-med);
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-sec);
+    background: var(--surface);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .toggle-chip.selected { border-color: var(--blue); background: var(--blue-bg); color: var(--blue-text); }
+
+  /* ─── MINI TABLE ─── */
+  .mini-table-wrap { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; margin-bottom: 10px; }
+  .mini-table { width: 100%; border-collapse: collapse; }
+  .mini-table thead th { background: var(--surface2); padding: 8px 10px; font-size: 11px; font-weight: 500; color: var(--text-sec); text-transform: uppercase; letter-spacing: 0.04em; text-align: left; border-bottom: 1px solid var(--border); }
+  .mini-table tbody tr { border-bottom: 1px solid var(--border); }
+  .mini-table tbody tr:last-child { border-bottom: none; }
+  .mini-table tbody td { padding: 6px 8px; }
+  .mini-table tbody td input, .mini-table tbody td select { border: none; background: transparent; padding: 4px 6px; font-size: 13px; }
+  .mini-table tbody td input:focus, .mini-table tbody td select:focus { background: var(--blue-bg); border-radius: 4px; box-shadow: none; border: 1px solid #93c5fd; }
+  .mini-table .del-row { color: var(--text-hint); cursor: pointer; font-size: 14px; padding: 4px 6px; border-radius: 4px; }
+  .mini-table .del-row:hover { color: var(--red); background: var(--red-bg); }
+  .add-row-btn { font-size: 12px; color: var(--blue); background: transparent; border: none; cursor: pointer; padding: 4px 0; display: flex; align-items: center; gap: 4px; font-family: inherit; }
+  .add-row-btn:hover { color: #1d4ed8; }
+
+  /* ─── PHASE FOOTER ─── */
+  .phase-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: var(--surface2);
+    border-top: 1px solid var(--border);
+  }
+  .phase-counter { font-size: 12px; color: var(--text-hint); }
+
+  /* ─── SIDEBAR ─── */
+  .sidebar { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 76px; align-self: start; }
+
+  .sidebar-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); }
+  .sidebar-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-hint); margin-bottom: 12px; }
+
+  .ot-item-list { display: flex; flex-direction: column; gap: 6px; }
+  .ot-item-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); font-size: 12px; }
+  .ot-item-row.done { background: var(--green-bg); }
+  .ot-item-row.pending { background: var(--surface2); }
+  .ot-item-name { flex: 1; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ot-item-row.done .ot-item-name { color: var(--green-text); }
+  .ot-check { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border-med); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; }
+  .ot-item-row.done .ot-check { background: var(--green); border-color: var(--green); color: #fff; }
+
+  .confirm-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); }
+  .confirm-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .confirm-sub { font-size: 12px; color: var(--text-sec); margin-bottom: 14px; line-height: 1.5; }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #1a1a18;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ─── EMPTY STATE ─── */
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text-hint); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+
+  /* ─── CONFIRM MODAL ─── */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 420px;
+    width: 90%;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    transform: scale(0.95);
+    transition: transform 0.2s;
+  }
+  .modal-backdrop.open .modal { transform: scale(1); }
+  .modal h2 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+  .modal p { font-size: 13px; color: var(--text-sec); margin-bottom: 20px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+  svg { display: inline-block; vertical-align: middle; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">GratiChaco</span>
+    <span class="topbar-sep">/</span>
+    <span class="topbar-title">Generar órdenes de trabajo</span>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="location.reload()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+      Descartar
+    </button>
+    <button class="btn btn-primary" onclick="openConfirmModal()" id="btn-confirm-top">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+      Confirmar todas
+    </button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="layout">
+  <main>
+
+    <!-- COTIZ BANNER -->
+    <div class="cotiz-banner">
+      <div>
+        <div class="label">Cotización</div>
+        <div class="value" style="color:var(--blue-text)">COT-2026-031</div>
+      </div>
+      <div class="cotiz-sep"></div>
+      <div>
+        <div class="label">Cliente</div>
+        <div class="value">Asatos Pork</div>
+      </div>
+      <div class="cotiz-sep"></div>
+      <div>
+        <div class="label">Ítems</div>
+        <div class="value">8 productos</div>
+      </div>
+      <div class="cotiz-sep"></div>
+      <div>
+        <div class="label">Total</div>
+        <div class="value">2,680 Bs</div>
+      </div>
+      <div class="cotiz-sep"></div>
+      <div>
+        <div class="label">Estado</div>
+        <span class="badge">✓ Aprobada</span>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-row">
+      <div class="progress-info">
+        <div class="progress-stat">
+          <span class="dot dot-amber"></span>
+          <span id="count-pending">8 pendientes</span>
+        </div>
+        <div class="progress-stat">
+          <span class="dot dot-green"></span>
+          <span id="count-done">0 completadas</span>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex:1; max-width:220px;">
+        <div class="progress-track" style="flex:1;">
+          <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <span style="font-size:12px; color:var(--text-hint); min-width:30px;" id="progress-pct">0%</span>
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="section-label">Órdenes de trabajo</div>
+    <div class="items-list" id="items-list"></div>
+
+  </main>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <div class="sidebar-title">Resumen</div>
+      <div class="ot-item-list" id="sidebar-list"></div>
+    </div>
+    <div class="confirm-section">
+      <div class="confirm-title">¿Todo listo?</div>
+      <div class="confirm-sub">Completá todas las órdenes antes de confirmar. Una vez confirmadas pasan a producción.</div>
+      <button class="btn btn-primary" style="width:100%;" onclick="openConfirmModal()" id="btn-confirm-sidebar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirmar todas
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>Confirmar órdenes de trabajo</h2>
+    <p id="modal-text">Se enviarán <strong>0 órdenes</strong> a producción. Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-success" onclick="confirmAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Confirmar y enviar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS = [
+  { id: 1, name: 'Etiqueta — Chorizo Italiano', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.40 Bs', total: '400 Bs' },
+  { id: 2, name: 'Etiqueta — Costilla sin cuero', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.40 Bs', total: '400 Bs' },
+  { id: 3, name: 'Etiqueta — Chuleta de lomo', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.30 Bs', total: '300 Bs' },
+  { id: 4, name: 'Etiqueta — Mortadela primavera', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.30 Bs', total: '300 Bs' },
+  { id: 5, name: 'Etiqueta — Mortadela jamonada', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.40 Bs', total: '400 Bs' },
+  { id: 6, name: 'Etiqueta — Panceta ahumada', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.40 Bs', total: '400 Bs' },
+  { id: 7, name: 'Etiqueta — Chuleta de bondiola', desc: 'Impresión 2 colores · 13×8cm · plastificada', qty: 1000, price: '0.30 Bs', total: '300 Bs' },
+  { id: 8, name: 'Etiqueta — Chorizo couche', desc: 'Impresión 2 colores · couche · plastificada', qty: 1000, price: '0.18 Bs', total: '180 Bs' },
+];
+
+const PHASES = ['Diseño', 'Máquina', 'Materiales', 'Acabados', 'Troquelado'];
+
+// State: which tab is active per item, which phases are done
+const state = ITEMS.map(() => ({
+  activeTab: 0,
+  doneTabs: new Set(),
+  itemDone: false,
+}));
+
+function renderAll() {
+  renderItems();
+  renderSidebar();
+  updateProgress();
+}
+
+function renderItems() {
+  const list = document.getElementById('items-list');
+  list.innerHTML = '';
+  ITEMS.forEach((item, idx) => {
+    list.appendChild(buildItemCard(item, idx));
+  });
+}
+
+function buildItemCard(item, idx) {
+  const s = state[idx];
+  const card = document.createElement('div');
+  card.className = 'item-card' + (s.itemDone ? ' done' : '');
+  card.id = 'item-card-' + idx;
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'item-header';
+  header.onclick = () => toggleItem(idx);
+
+  const numEl = document.createElement('div');
+  numEl.className = 'item-num';
+  numEl.id = 'item-num-' + idx;
+  numEl.textContent = s.itemDone ? '✓' : (idx + 1);
+
+  const info = document.createElement('div');
+  info.className = 'item-info';
+  info.innerHTML = `<div class="item-name">${item.name}</div><div class="item-desc">${item.desc}</div>`;
+
+  const meta = document.createElement('div');
+  meta.className = 'item-meta';
+
+  const qtyPill = document.createElement('span');
+  qtyPill.className = 'pill pill-neutral';
+  qtyPill.textContent = item.qty.toLocaleString() + ' uds';
+
+  const statusPill = document.createElement('span');
+  statusPill.className = 'pill ' + (s.itemDone ? 'pill-green' : 'pill-amber');
+  statusPill.textContent = s.itemDone ? 'Completa' : 'Pendiente';
+  statusPill.id = 'status-pill-' + idx;
+
+  const chev = document.createElement('span');
+  chev.className = 'chevron';
+  chev.id = 'chevron-' + idx;
+  chev.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>`;
+
+  meta.append(qtyPill, statusPill, chev);
+  header.append(numEl, info, meta);
+
+  // Body
+  const body = document.createElement('div');
+  body.className = 'item-body';
+  body.id = 'item-body-' + idx;
+
+  // Phase tabs
+  const tabs = document.createElement('div');
+  tabs.className = 'phase-tabs';
+  PHASES.forEach((phase, pIdx) => {
+    const tab = document.createElement('div');
+    tab.className = 'phase-tab' +
+      (s.activeTab === pIdx ? ' active' : '') +
+      (s.doneTabs.has(pIdx) ? ' done' : '');
+    tab.textContent = phase;
+    tab.id = `tab-${idx}-${pIdx}`;
+    tab.onclick = (e) => { e.stopPropagation(); switchTab(idx, pIdx); };
+    tabs.appendChild(tab);
+  });
+
+  // Phase contents
+  const contents = document.createElement('div');
+  PHASES.forEach((phase, pIdx) => {
+    const content = document.createElement('div');
+    content.className = 'phase-content' + (s.activeTab === pIdx ? ' active' : '');
+    content.id = `content-${idx}-${pIdx}`;
+    content.innerHTML = buildPhaseContent(idx, pIdx, item);
+    contents.appendChild(content);
+  });
+
+  // Footer
+  const footer = document.createElement('div');
+  footer.className = 'phase-footer';
+
+  const counter = document.createElement('span');
+  counter.className = 'phase-counter';
+  counter.id = `phase-counter-${idx}`;
+  counter.textContent = `Fase ${s.activeTab + 1} de ${PHASES.length}`;
+
+  const footerBtns = document.createElement('div');
+  footerBtns.style.display = 'flex';
+  footerBtns.style.gap = '8px';
+
+  const btnPrev = document.createElement('button');
+  btnPrev.className = 'btn btn-ghost btn-sm';
+  btnPrev.textContent = '← Anterior';
+  btnPrev.id = `btn-prev-${idx}`;
+  btnPrev.onclick = () => prevTab(idx);
+
+  const btnNext = document.createElement('button');
+  btnNext.className = 'btn btn-primary btn-sm';
+  btnNext.id = `btn-next-${idx}`;
+  btnNext.onclick = () => nextTab(idx);
+  updateNextBtn(btnNext, idx);
+
+  footerBtns.append(btnPrev, btnNext);
+  footer.append(counter, footerBtns);
+
+  body.append(tabs, contents, footer);
+  card.append(header, body);
+  return card;
+}
+
+function buildPhaseContent(itemIdx, phaseIdx, item) {
+  const shortName = item.name.replace('Etiqueta — ', '');
+  switch (phaseIdx) {
+    case 0: return `
+      <div class="field-grid">
+        <div>
+          <div class="field-label">Origen del diseño</div>
+          <div class="radio-group">
+            <div class="radio-opt selected" onclick="selectRadio(this)">Cliente provee</div>
+            <div class="radio-opt" onclick="selectRadio(this)">Empleado diseña</div>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Responsable</div>
+          <select><option value="">— seleccionar —</option><option>María V.</option><option>Carlos R.</option><option>Ana M.</option></select>
+        </div>
+      </div>
+      <div class="field-grid full">
+        <div>
+          <div class="field-label">Referencia / archivo de diseño</div>
+          <input type="text" placeholder="Nombre de archivo o enlace..." value="${shortName.toLowerCase().replace(/ /g,'_')}_v1.ai">
+        </div>
+      </div>
+      <div class="field-grid full">
+        <div>
+          <div class="field-label">Observaciones</div>
+          <textarea placeholder="Notas sobre el diseño..."></textarea>
+        </div>
+      </div>`;
+
+    case 1: return `
+      <div class="field-grid">
+        <div>
+          <div class="field-label">Máquina</div>
+          <div class="radio-group">
+            <div class="radio-opt selected" onclick="selectRadio(this)">Offset 2 col.</div>
+            <div class="radio-opt" onclick="selectRadio(this)">Digital</div>
+            <div class="radio-opt" onclick="selectRadio(this)">Serigrafía</div>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Colores CMYK</div>
+          <div class="toggle-group">
+            <div class="toggle-chip selected" onclick="toggleChip(this)">C</div>
+            <div class="toggle-chip selected" onclick="toggleChip(this)">M</div>
+            <div class="toggle-chip" onclick="toggleChip(this)">Y</div>
+            <div class="toggle-chip" onclick="toggleChip(this)">K</div>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div>
+          <div class="field-label">Color especial / Pantone</div>
+          <input type="text" placeholder="Ej. PMS 485 C, Barniz UV...">
+        </div>
+        <div>
+          <div class="field-label">Resolución</div>
+          <select><option>300 dpi</option><option>150 dpi</option><option>600 dpi</option></select>
+        </div>
+      </div>`;
+
+    case 2: return `
+      <div class="mini-table-wrap">
+        <table class="mini-table" id="mat-table-${itemIdx}">
+          <thead>
+            <tr>
+              <th style="width:40%">Material</th>
+              <th style="width:25%">Cantidad</th>
+              <th style="width:25%">Unidad</th>
+              <th style="width:10%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><select style="width:100%"><option>Couche 115 grs</option><option>Bond 75 grs</option><option>Triplex 300 grs</option><option>Couche 150 grs</option></select></td>
+              <td><input type="number" value="${item.qty}" style="width:100%"></td>
+              <td><select style="width:100%"><option>Unidades</option><option>Metros</option><option>Kg</option></select></td>
+              <td><span class="del-row" onclick="delRow(this)">×</span></td>
+            </tr>
+            <tr>
+              <td><select style="width:100%"><option>Plastificado mate</option><option>Barniz UV</option><option>Laminado brillante</option></select></td>
+              <td><input type="number" value="${item.qty}" style="width:100%"></td>
+              <td><select style="width:100%"><option>Unidades</option><option>Metros</option></select></td>
+              <td><span class="del-row" onclick="delRow(this)">×</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addMatRow(${itemIdx})">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar material
+      </button>`;
+
+    case 3: return `
+      <div class="mini-table-wrap">
+        <table class="mini-table" id="acab-table-${itemIdx}">
+          <thead>
+            <tr>
+              <th style="width:40%">Acabado</th>
+              <th style="width:20%">Desde</th>
+              <th style="width:20%">Hasta</th>
+              <th style="width:10%"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="text" value="Plastificado mate" style="width:100%"></td>
+              <td><input type="number" value="1" style="width:100%"></td>
+              <td><input type="number" value="${item.qty}" style="width:100%"></td>
+              <td><span class="del-row" onclick="delRow(this)">×</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="add-row-btn" onclick="addAcabRow(${itemIdx})">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Agregar acabado
+      </button>`;
+
+    case 4: return `
+      <div class="field-grid">
+        <div>
+          <div class="field-label">¿Requiere troquelado?</div>
+          <div class="radio-group">
+            <div class="radio-opt selected" onclick="selectRadio(this)">Sí</div>
+            <div class="radio-opt" onclick="selectRadio(this)">No</div>
+          </div>
+        </div>
+        <div>
+          <div class="field-label">Estado del troquel</div>
+          <div class="radio-group">
+            <div class="radio-opt selected" onclick="selectRadio(this)">Existe</div>
+            <div class="radio-opt" onclick="selectRadio(this)">Nuevo</div>
+          </div>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div>
+          <div class="field-label">Código / referencia</div>
+          <input type="text" placeholder="Ej. TRQ-0042">
+        </div>
+        <div>
+          <div class="field-label">Dimensiones (cm)</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <input type="number" placeholder="Ancho" value="13">
+            <span style="color:var(--text-hint);">×</span>
+            <input type="number" placeholder="Alto" value="8">
+          </div>
+        </div>
+      </div>
+      <div class="field-grid full">
+        <div>
+          <div class="field-label">Notas sobre troquelado</div>
+          <textarea placeholder="Forma especial, tolerancias, observaciones..."></textarea>
+        </div>
+      </div>`;
+  }
+  return '';
+}
+
+function toggleItem(idx) {
+  const body = document.getElementById('item-body-' + idx);
+  const chev = document.getElementById('chevron-' + idx);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  if (chev) chev.classList.toggle('open', !isOpen);
+}
+
+function switchTab(itemIdx, tabIdx) {
+  const s = state[itemIdx];
+  s.activeTab = tabIdx;
+
+  PHASES.forEach((_, pIdx) => {
+    const tab = document.getElementById(`tab-${itemIdx}-${pIdx}`);
+    const content = document.getElementById(`content-${itemIdx}-${pIdx}`);
+    if (tab) {
+      tab.className = 'phase-tab' +
+        (pIdx === tabIdx ? ' active' : '') +
+        (s.doneTabs.has(pIdx) ? ' done' : '');
+    }
+    if (content) content.className = 'phase-content' + (pIdx === tabIdx ? ' active' : '');
+  });
+
+  const counter = document.getElementById(`phase-counter-${itemIdx}`);
+  if (counter) counter.textContent = `Fase ${tabIdx + 1} de ${PHASES.length}`;
+
+  const btnNext = document.getElementById(`btn-next-${itemIdx}`);
+  if (btnNext) updateNextBtn(btnNext, itemIdx);
+}
+
+function updateNextBtn(btn, itemIdx) {
+  const s = state[itemIdx];
+  if (s.activeTab === PHASES.length - 1) {
+    btn.textContent = 'Marcar completa ✓';
+    btn.className = 'btn btn-success btn-sm';
+  } else {
+    btn.textContent = 'Siguiente →';
+    btn.className = 'btn btn-primary btn-sm';
+  }
+}
+
+function nextTab(itemIdx) {
+  const s = state[itemIdx];
+  s.doneTabs.add(s.activeTab);
+
+  // Update current tab style
+  const tab = document.getElementById(`tab-${itemIdx}-${s.activeTab}`);
+  if (tab) tab.classList.add('done');
+
+  if (s.activeTab < PHASES.length - 1) {
+    switchTab(itemIdx, s.activeTab + 1);
+  } else {
+    markItemDone(itemIdx);
+  }
+}
+
+function prevTab(itemIdx) {
+  const s = state[itemIdx];
+  if (s.activeTab > 0) switchTab(itemIdx, s.activeTab - 1);
+}
+
+function markItemDone(itemIdx) {
+  const s = state[itemIdx];
+  s.itemDone = true;
+
+  const card = document.getElementById('item-card-' + itemIdx);
+  if (card) { card.classList.remove('active'); card.classList.add('done'); }
+
+  const numEl = document.getElementById('item-num-' + itemIdx);
+  if (numEl) numEl.textContent = '✓';
+
+  const pill = document.getElementById('status-pill-' + itemIdx);
+  if (pill) { pill.className = 'pill pill-green'; pill.textContent = 'Completa'; }
+
+  // Close body
+  const body = document.getElementById('item-body-' + itemIdx);
+  const chev = document.getElementById('chevron-' + idx);
+  if (body) body.classList.remove('open');
+
+  updateProgress();
+  renderSidebar();
+  showToast(`✓ OT "${ITEMS[itemIdx].name.replace('Etiqueta — ','')}" completada`);
+
+  // Auto-open next
+  setTimeout(() => {
+    const nextIdx = ITEMS.findIndex((_, i) => i > itemIdx && !state[i].itemDone);
+    if (nextIdx !== -1) {
+      const nextBody = document.getElementById('item-body-' + nextIdx);
+      const nextChev = document.getElementById('chevron-' + nextIdx);
+      if (nextBody) nextBody.classList.add('open');
+      if (nextChev) nextChev.classList.add('open');
+      document.getElementById('item-card-' + nextIdx).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 300);
+}
+
+function updateProgress() {
+  const done = state.filter(s => s.itemDone).length;
+  const total = ITEMS.length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('count-pending').textContent = (total - done) + ' pendientes';
+  document.getElementById('count-done').textContent = done + ' completadas';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function renderSidebar() {
+  const list = document.getElementById('sidebar-list');
+  list.innerHTML = '';
+  ITEMS.forEach((item, idx) => {
+    const s = state[idx];
+    const row = document.createElement('div');
+    row.className = 'ot-item-row ' + (s.itemDone ? 'done' : 'pending');
+    row.innerHTML = `
+      <div class="ot-check">${s.itemDone ? '✓' : ''}</div>
+      <span class="ot-item-name">${item.name.replace('Etiqueta — ','')}</span>
+      <span style="font-size:11px; color:var(--text-hint);">${item.qty.toLocaleString()}</span>
+    `;
+    row.onclick = () => {
+      const body = document.getElementById('item-body-' + idx);
+      const card = document.getElementById('item-card-' + idx);
+      if (body) { body.classList.add('open'); }
+      const chev = document.getElementById('chevron-' + idx);
+      if (chev) chev.classList.add('open');
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    list.appendChild(row);
+  });
+}
+
+// Interaction helpers
+function selectRadio(el) {
+  el.closest('.radio-group').querySelectorAll('.radio-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleChip(el) {
+  el.classList.toggle('selected');
+}
+
+function delRow(el) {
+  const tr = el.closest('tr');
+  const tbody = tr.closest('tbody');
+  if (tbody.querySelectorAll('tr').length > 1) tr.remove();
+}
+
+function addMatRow(itemIdx) {
+  const tbody = document.querySelector(`#mat-table-${itemIdx} tbody`);
+  if (!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><select style="width:100%"><option>Bond 75 grs</option><option>Couche 115 grs</option><option>Triplex 300 grs</option><option>Químico (resina)</option><option>Otro</option></select></td>
+    <td><input type="number" placeholder="0" style="width:100%"></td>
+    <td><select style="width:100%"><option>Unidades</option><option>Metros</option><option>Kg</option></select></td>
+    <td><span class="del-row" onclick="delRow(this)">×</span></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function addAcabRow(itemIdx) {
+  const tbody = document.querySelector(`#acab-table-${itemIdx} tbody`);
+  if (!tbody) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" placeholder="Ej. Barniz UV" style="width:100%"></td>
+    <td><input type="number" placeholder="1" style="width:100%"></td>
+    <td><input type="number" placeholder="1000" style="width:100%"></td>
+    <td><span class="del-row" onclick="delRow(this)">×</span></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function openConfirmModal() {
+  const done = state.filter(s => s.itemDone).length;
+  const total = ITEMS.length;
+  const txt = done < total
+    ? `Hay <strong>${total - done} orden(es) sin completar</strong>. Podés confirmar ahora y completarlas después, o terminar de llenarlas antes.`
+    : `Se enviarán <strong>${total} órdenes de trabajo</strong> a producción. Esta acción no se puede deshacer.`;
+  document.getElementById('modal-text').innerHTML = txt;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+function confirmAll() {
+  closeModal();
+  // Mark all as done visually
+  ITEMS.forEach((_, idx) => {
+    if (!state[idx].itemDone) {
+      state[idx].itemDone = true;
+      PHASES.forEach((_, p) => state[idx].doneTabs.add(p));
+    }
+  });
+  updateProgress();
+  renderSidebar();
+  ITEMS.forEach((_, idx) => {
+    const card = document.getElementById('item-card-' + idx);
+    const numEl = document.getElementById('item-num-' + idx);
+    const pill = document.getElementById('status-pill-' + idx);
+    const body = document.getElementById('item-body-' + idx);
+    if (card) card.classList.add('done');
+    if (numEl) numEl.textContent = '✓';
+    if (pill) { pill.className = 'pill pill-green'; pill.textContent = 'Completa'; }
+    if (body) body.classList.remove('open');
+  });
+  showToast('✓ 8 órdenes de trabajo enviadas a producción');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Init
+renderAll();
+
+// Open first item
+setTimeout(() => {
+  const firstBody = document.getElementById('item-body-0');
+  const firstChev = document.getElementById('chevron-0');
+  if (firstBody) firstBody.classList.add('open');
+  if (firstChev) firstChev.classList.add('open');
+}, 50);
+</script>
+</body>
+</html>
