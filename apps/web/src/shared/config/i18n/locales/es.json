@@ -50,6 +50,9 @@
     "fields": "campos"
   },
   "Orders": {
+    "notifyWhatsApp": "Avisar por WhatsApp",
+    "notifyWhatsAppError": "No se pudo enviar el aviso. Intenta de nuevo.",
+    "openWhatsAppChat": "Abrir chat",
     "title": "Órdenes",
     "newOrder": "+ Nueva orden",
     "searchPlaceholder": "Buscar por N° o cliente...",

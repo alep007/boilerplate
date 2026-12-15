@@ -39,3 +39,10 @@ export const AUTH_KEYS = {
   INVALID_CREDENTIALS: "invalidCredentials",
   UNEXPECTED_ERROR: "unexpectedError",
 } as const;
+
+export const WHATSAPP = {
+  CHAT_URL: "https://wa.me/",
+  NOTIFICATIONS_API: process.env.NEXT_PUBLIC_NOTIFICATIONS_API_URL ?? "",
+  HISTORY_LIMIT: 20,
+  MAX_AUTO_NOTIFY_TOTAL: 5000,
+} as const;
