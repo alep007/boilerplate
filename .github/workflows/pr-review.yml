@@ -1,0 +1,36 @@
+# Revisor automático de pull requests (seguridad y calidad React/Next.js + TS/JS).
+# Comenta en las líneas con problemas, deja un resumen y falla el check si hay hallazgos críticos.
+# Opcional: secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions) para la revisión con IA.
+name: Revisor automático de PR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pr-reviewer/requirements.txt
+      - name: Instalar dependencias
+        run: pip install -r pr-reviewer/requirements.txt
+      - name: Revisar el pull request
+        working-directory: pr-reviewer
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python -m app.github_cli
